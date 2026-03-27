@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Карточка ужина</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="app" data-page="product">
+        <div class="status"><span>18:52</span><span>4G • 82%</span></div>
+
+        <div class="progress">
+          <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span>
+        </div>
+
+        <p class="badge">Шаг 3</p>
+        <h2 id="name">Ужин</h2>
+        <p class="muted" id="subtitle"></p>
+
+        <div class="card">
+          <div class="row">
+            <p>Цена</p>
+            <p class="price" id="price">0 ₽</p>
+          </div>
+          <p id="desc"></p>
+          <p class="small muted" id="kind"></p>
+        </div>
+
+        <div class="card">
+          <h3>Почему можно доверять</h3>
+          <div class="list">
+            <p id="serve"></p>
+            <p id="composition"></p>
+            <p>На фото и в упаковке одинаковые порции.</p>
+            <p>Это полноценный ужин, а не случайный перекус.</p>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <a class="btn ghost" href="scenarios.html">Назад</a>
+          <a class="btn primary" href="checkout.html">Оформить</a>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

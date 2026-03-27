@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Выбор ужина</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="app" data-page="select">
+        <div class="status"><span>18:44</span><span>4G • 87%</span></div>
+
+        <div class="progress">
+          <span class="on"></span><span class="on"></span><span></span><span></span><span></span>
+        </div>
+
+        <p class="badge">Шаг 1</p>
+        <h2>Расскажите, какой нужен ужин</h2>
+
+        <div class="card">
+          <h3>Сколько человек</h3>
+          <div class="chips" data-field="people">
+            <button class="chip active" data-value="2">2 человека</button>
+            <button class="chip" data-value="4">4 человека</button>
+            <button class="chip" data-value="mix">Всем разное</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Сколько есть времени</h3>
+          <div class="chips" data-field="time">
+            <button class="chip active" data-value="10">До 10 минут</button>
+            <button class="chip" data-value="20">До 30 минут</button>
+            <button class="chip" data-value="0">Без готовки</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Какой формат</h3>
+          <div class="chips" data-field="kind">
+            <button class="chip active" data-value="ready">Полностью готово</button>
+            <button class="chip" data-value="finish">Быстрый доготов</button>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <a class="btn ghost" href="index.html">Назад</a>
+          <button class="btn primary" id="go-scenarios">Показать варианты</button>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Статус заказа</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="app" data-page="tracking">
+        <div class="status"><span>19:02</span><span>4G • 78%</span></div>
+
+        <div class="progress">
+          <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+        </div>
+
+        <p class="badge">Заказ</p>
+        <h2 id="order-title">Пока нет активного заказа</h2>
+        <p class="muted" id="order-subtitle">Оформите ужин, и здесь появится статус.</p>
+
+        <div class="card timeline" id="timeline"></div>
+
+        <div class="buttons">
+          <a class="btn ghost" href="index.html">На главную</a>
+          <button class="btn primary" id="refresh">Обновить статус</button>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
