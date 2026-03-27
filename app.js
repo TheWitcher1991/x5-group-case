@@ -1,97 +1,185 @@
 (function () {
-  const STORAGE_KEY = 'home_dinner_app_v2';
+  const STORAGE_KEY = 'home_dinner_app_v3';
 
   const defaults = {
-    people: '2',
-    time: '10',
-    kind: 'ready',
+    scenario: 'pair',
+    selectedVariantId: null,
+    mainSwap: null,
+    sideSwap: null,
     channel: 'pickup',
-    slot: '19:20',
-    selectedId: null,
     order: null
   };
 
-  const catalog = [
-    {
-      id: 'pair_ready',
-      name: 'Ужин для двоих',
-      subtitle: 'Готовое решение на 2 человека',
-      kind: 'ready',
-      peopleTag: '2',
-      minutes: 0,
-      price: 990,
-      description: 'Горячее блюдо, гарнир, салат и десерт на двоих.',
-      serve: 'Можно подать на стол сразу.',
-      composition: 'Состав понятный: мясо, гарнир, свежие овощи, десерт.'
-    },
-    {
-      id: 'family_finish',
-      name: 'Семейный ужин',
-      subtitle: 'Быстрый доготов 5-10 минут',
-      kind: 'finish',
-      peopleTag: '4',
-      minutes: 10,
-      price: 1290,
-      description: 'Основа для ужина на семью: мясо, гарнир, салат.',
-      serve: 'Готовность за 8-10 минут.',
-      composition: 'Состав: мясо в маринаде, гарнирная база, свежие овощи.'
-    },
-    {
-      id: 'mixed_ready',
-      name: 'Всем разное, но вместе',
-      subtitle: 'Разные блюда в одном заказе',
-      kind: 'ready',
-      peopleTag: 'mix',
-      minutes: 0,
-      price: 1410,
-      description: 'Три разных горячих и общий салат для общего стола.',
-      serve: 'Без доготовки, можно сразу есть.',
-      composition: 'Состав: 3 горячих на выбор, общий гарнир и салат.'
-    },
-    {
-      id: 'quick_finish',
-      name: 'Ужин за 10 минут',
-      subtitle: 'Для занятых будней',
-      kind: 'finish',
-      peopleTag: '2',
-      minutes: 10,
-      price: 1090,
-      description: 'Подготовленные продукты и короткая инструкция.',
-      serve: '5-10 минут до подачи.',
-      composition: 'Состав: подготовленное мясо, овощи, соус, гарнир.'
-    },
-    {
-      id: 'family_ready',
-      name: 'Ужин без готовки',
-      subtitle: 'Готовый набор для семьи',
-      kind: 'ready',
-      peopleTag: '4',
-      minutes: 0,
-      price: 1180,
-      description: 'Полностью готовый комплект на 3-4 человека.',
-      serve: 'Сразу на стол, без плиты.',
-      composition: 'Состав: горячее, гарнир, салат, хлеб.'
-    },
-    {
-      id: 'mixed_finish',
-      name: 'Основа + быстрый доготов',
-      subtitle: 'Когда нужен вкус домашней еды',
-      kind: 'finish',
-      peopleTag: 'mix',
-      minutes: 10,
-      price: 1150,
-      description: 'Почти готовый набор, остается финальный шаг.',
-      serve: 'Около 10 минут до подачи.',
-      composition: 'Состав: подготовленная основа, гарнир, свежие овощи.'
-    }
-  ];
+  const scenarioLabels = {
+    pair: 'Ужин для двоих',
+    family: 'Семейный ужин',
+    light: 'Легкий домашний ужин',
+    hearty: 'Плотный ужин',
+    mixed: 'Всем разное'
+  };
+
+  const bundles = {
+    pair: [
+      {
+        id: 'pair_1',
+        title: 'Теплый ужин на двоих',
+        subtitle: 'Готово к подаче',
+        price: 990,
+        description: 'Горячее блюдо, гарнир и салат для двух человек.',
+        serve: 'Можно подать сразу.',
+        composition: 'Состав понятный: белок, гарнир, овощи.',
+        mainOptions: ['Курица', 'Индейка', 'Рыба'],
+        sideOptions: ['Рис', 'Пюре', 'Булгур']
+      },
+      {
+        id: 'pair_2',
+        title: 'Ужин за 10 минут для двоих',
+        subtitle: 'Быстрый доготов',
+        price: 1060,
+        description: 'Подготовленная основа и короткая доготовка.',
+        serve: 'Готовность за 5-10 минут.',
+        composition: 'Состав: мясо, соус, гарнирная база.',
+        mainOptions: ['Говядина', 'Курица', 'Индейка'],
+        sideOptions: ['Картофель', 'Рис', 'Овощи']
+      }
+    ],
+    family: [
+      {
+        id: 'family_1',
+        title: 'Семейный классический ужин',
+        subtitle: 'На 3-4 человека',
+        price: 1290,
+        description: 'Горячее, гарнир и салат для всей семьи.',
+        serve: 'Готово к подаче или разогрев 2-3 минуты.',
+        composition: 'Состав: мясо, гарнир, овощной салат.',
+        mainOptions: ['Курица', 'Котлеты', 'Фрикадельки'],
+        sideOptions: ['Пюре', 'Гречка', 'Рис']
+      },
+      {
+        id: 'family_2',
+        title: 'Семейный быстрый ужин',
+        subtitle: 'Готовность до 10 минут',
+        price: 1360,
+        description: 'Почти готовый набор с коротким финальным шагом.',
+        serve: '8-10 минут до подачи.',
+        composition: 'Состав: подготовленная основа, гарнир, овощи.',
+        mainOptions: ['Индейка', 'Говядина', 'Курица'],
+        sideOptions: ['Булгур', 'Картофель', 'Рис']
+      },
+      {
+        id: 'family_3',
+        title: 'Семейный ужин без готовки',
+        subtitle: 'Полностью готовый вариант',
+        price: 1240,
+        description: 'Сбалансированный ужин на вечер без плиты.',
+        serve: 'Можно сразу на стол.',
+        composition: 'Состав: горячее, гарнир, салат.',
+        mainOptions: ['Курица', 'Рыба', 'Тефтели'],
+        sideOptions: ['Пюре', 'Овощи', 'Рис']
+      }
+    ],
+    light: [
+      {
+        id: 'light_1',
+        title: 'Легкий домашний ужин',
+        subtitle: 'Мягкий вечерний вариант',
+        price: 930,
+        description: 'Легкое горячее и овощной гарнир.',
+        serve: 'Можно подать сразу.',
+        composition: 'Состав: нежирный белок, овощи, легкий соус.',
+        mainOptions: ['Рыба', 'Индейка', 'Тофу'],
+        sideOptions: ['Овощи', 'Булгур', 'Салат']
+      },
+      {
+        id: 'light_2',
+        title: 'Легкий ужин за 10 минут',
+        subtitle: 'Быстрый доготов',
+        price: 980,
+        description: 'Подготовленные ингредиенты для легкого ужина.',
+        serve: '5-10 минут до подачи.',
+        composition: 'Состав: филе, овощи, легкий гарнир.',
+        mainOptions: ['Индейка', 'Рыба', 'Курица'],
+        sideOptions: ['Овощи', 'Рис', 'Булгур']
+      }
+    ],
+    hearty: [
+      {
+        id: 'hearty_1',
+        title: 'Плотный домашний ужин',
+        subtitle: 'Сытный формат на вечер',
+        price: 1190,
+        description: 'Большая порция горячего, гарнир и салат.',
+        serve: 'Сразу или после разогрева.',
+        composition: 'Состав: мясо, гарнир, салат.',
+        mainOptions: ['Говядина', 'Свинина', 'Курица'],
+        sideOptions: ['Картофель', 'Рис', 'Гречка']
+      },
+      {
+        id: 'hearty_2',
+        title: 'Плотный ужин за 10 минут',
+        subtitle: 'Быстрый доготов',
+        price: 1260,
+        description: 'Сытный набор с коротким доготовом.',
+        serve: '8-10 минут до подачи.',
+        composition: 'Состав: мясная основа, гарнир, овощи.',
+        mainOptions: ['Говядина', 'Индейка', 'Курица'],
+        sideOptions: ['Пюре', 'Картофель', 'Рис']
+      },
+      {
+        id: 'hearty_3',
+        title: 'Плотный ужин без готовки',
+        subtitle: 'Готовый комплект',
+        price: 1220,
+        description: 'Сытное решение без приготовления.',
+        serve: 'Можно сразу на стол.',
+        composition: 'Состав: горячее, плотный гарнир, салат.',
+        mainOptions: ['Котлеты', 'Курица', 'Тефтели'],
+        sideOptions: ['Пюре', 'Рис', 'Макароны']
+      }
+    ],
+    mixed: [
+      {
+        id: 'mixed_1',
+        title: 'Всем разное: базовый вариант',
+        subtitle: 'Разные вкусы в одном решении',
+        price: 1410,
+        description: 'В одном заказе разные блюда для каждого.',
+        serve: 'Можно подать сразу.',
+        composition: 'Состав: 3 разных горячих и общий гарнир.',
+        mainOptions: ['Курица', 'Рыба', 'Паста'],
+        sideOptions: ['Овощи', 'Рис', 'Пюре']
+      },
+      {
+        id: 'mixed_2',
+        title: 'Всем разное: быстрый формат',
+        subtitle: 'Часть готово, часть 5-10 минут',
+        price: 1490,
+        description: 'Комбинированный набор для разных предпочтений.',
+        serve: 'Основные блюда готовы, часть доготовки до 10 минут.',
+        composition: 'Состав: разные основы, общий гарнир, салат.',
+        mainOptions: ['Индейка', 'Говядина', 'Овощной вариант'],
+        sideOptions: ['Рис', 'Булгур', 'Овощи']
+      },
+      {
+        id: 'mixed_3',
+        title: 'Всем разное: семейный набор',
+        subtitle: 'Разные порции на вечер',
+        price: 1520,
+        description: 'Сразу закрывает разные запросы в семье.',
+        serve: 'Сразу на стол или быстрый разогрев.',
+        composition: 'Состав: 3 порции, гарнир и салат.',
+        mainOptions: ['Курица', 'Рыба', 'Котлеты'],
+        sideOptions: ['Пюре', 'Рис', 'Овощи']
+      }
+    ]
+  };
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...defaults };
       return { ...defaults, ...JSON.parse(raw) };
-    } catch (_) {
+    } catch {
       return { ...defaults };
     }
   }
@@ -104,157 +192,170 @@
     return `${value.toLocaleString('ru-RU')} ₽`;
   }
 
-  function score(item, state) {
-    let total = 0;
-
-    if (item.kind === state.kind) total += 3;
-    if (item.peopleTag === state.people) total += 3;
-
-    if (state.time === '0' && item.minutes === 0) total += 3;
-    if (state.time === '10' && item.minutes <= 10) total += 2;
-    if (state.time === '20' && item.minutes <= 30) total += 1;
-
-    return total;
+  function scenarioVariants(state) {
+    return bundles[state.scenario] || bundles.pair;
   }
 
-  function recommended(state) {
-    return [...catalog]
-      .map((item) => ({ item, points: score(item, state) }))
-      .sort((a, b) => b.points - a.points)
-      .map((x) => x.item)
-      .slice(0, 3);
+  function selectedVariant(state) {
+    const variants = scenarioVariants(state);
+    return variants.find((v) => v.id === state.selectedVariantId) || variants[0];
   }
 
-  function selectedItem(state) {
-    return catalog.find((x) => x.id === state.selectedId) || recommended(state)[0] || catalog[0];
-  }
+  function setupChipGroup(state, field) {
+    const group = document.querySelector(`.chips[data-field="${field}"]`);
+    if (!group) return;
 
-  function setupChips(state, fields) {
-    fields.forEach((field) => {
-      const group = document.querySelector(`.chips[data-field="${field}"]`);
-      if (!group) return;
-
-      const chips = Array.from(group.querySelectorAll('.chip'));
-      chips.forEach((chip) => {
-        chip.classList.toggle('active', chip.dataset.value === state[field]);
-        chip.addEventListener('click', () => {
-          chips.forEach((x) => x.classList.remove('active'));
-          chip.classList.add('active');
-          state[field] = chip.dataset.value;
-          saveState(state);
-        });
+    const chips = Array.from(group.querySelectorAll('.chip'));
+    chips.forEach((chip) => {
+      chip.classList.toggle('active', chip.dataset.value === state[field]);
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        state[field] = chip.dataset.value;
+        saveState(state);
       });
     });
   }
 
-  function initSelect(state) {
-    setupChips(state, ['people', 'time', 'kind']);
+  function renderSwapOptions(container, field, options, state) {
+    if (!container) return;
 
-    const button = document.getElementById('go-scenarios');
-    if (!button) return;
+    container.innerHTML = '';
+    options.forEach((item, index) => {
+      const button = document.createElement('button');
+      button.className = `chip ${state[field] === item || (!state[field] && index === 0) ? 'active' : ''}`;
+      button.dataset.value = item;
+      button.type = 'button';
+      button.textContent = item;
 
-    button.addEventListener('click', () => {
-      state.selectedId = recommended(state)[0].id;
+      if (!state[field] && index === 0) {
+        state[field] = item;
+      }
+
+      button.addEventListener('click', () => {
+        Array.from(container.querySelectorAll('.chip')).forEach((chip) => chip.classList.remove('active'));
+        button.classList.add('active');
+        state[field] = item;
+        saveState(state);
+      });
+
+      container.appendChild(button);
+    });
+  }
+
+  function initHome(state) {
+    setupChipGroup(state, 'scenario');
+
+    const go = document.getElementById('go-variants');
+    if (!go) return;
+
+    go.addEventListener('click', () => {
+      const first = scenarioVariants(state)[0];
+      state.selectedVariantId = first.id;
+      state.mainSwap = null;
+      state.sideSwap = null;
       saveState(state);
       window.location.href = 'scenarios.html';
     });
   }
 
   function initScenarios(state) {
-    const text = document.getElementById('picked-text');
+    const title = document.getElementById('scenario-title');
     const list = document.getElementById('scenario-list');
-    if (!text || !list) return;
+    if (!title || !list) return;
 
-    const peopleText = { '2': '2 человека', '4': '4 человека', mix: 'всем разное' };
-    const timeText = { '0': 'без готовки', '10': 'до 10 минут', '20': 'до 30 минут' };
-    const kindText = { ready: 'полностью готово', finish: 'быстрый доготов' };
+    title.textContent = scenarioLabels[state.scenario] || scenarioLabels.pair;
 
-    text.textContent = `Вы выбрали: ${peopleText[state.people]}, ${timeText[state.time]}, ${kindText[state.kind]}.`;
-
-    const items = recommended(state);
+    const variants = scenarioVariants(state);
     list.innerHTML = '';
 
-    items.forEach((item, index) => {
+    variants.forEach((variant, idx) => {
       const card = document.createElement('article');
       card.className = 'card';
       card.innerHTML = `
         <div class="row">
           <div>
-            <h3>${item.name}</h3>
-            <p class="muted small">${item.subtitle}</p>
+            <h3>${variant.title}</h3>
+            <p class="small muted">${variant.subtitle}</p>
           </div>
-          <p class="price">${money(item.price)}</p>
+          <p class="price">${money(variant.price)}</p>
         </div>
-        <p>${item.description}</p>
-        <div class="row">
-          <p class="small muted">${item.kind === 'ready' ? 'Полностью готово' : 'Быстрый доготов'}</p>
-          <button class="btn ${index === 0 ? 'primary' : 'ghost'}" data-id="${item.id}">${index === 0 ? 'Выбрать' : 'Открыть'}</button>
-        </div>
+        <p>${variant.description}</p>
+        <button class="btn ${idx === 0 ? 'primary' : 'ghost'}" data-id="${variant.id}">${idx === 0 ? 'Выбрать вариант' : 'Выбрать'}</button>
       `;
       list.appendChild(card);
     });
 
     list.querySelectorAll('button[data-id]').forEach((button) => {
       button.addEventListener('click', () => {
-        state.selectedId = button.dataset.id;
+        state.selectedVariantId = button.dataset.id;
+        state.mainSwap = null;
+        state.sideSwap = null;
         saveState(state);
         window.location.href = 'product.html';
       });
     });
 
-    if (!state.selectedId && items[0]) {
-      state.selectedId = items[0].id;
+    if (!state.selectedVariantId && variants[0]) {
+      state.selectedVariantId = variants[0].id;
       saveState(state);
     }
   }
 
   function initProduct(state) {
-    const item = selectedItem(state);
+    const variant = selectedVariant(state);
 
     const name = document.getElementById('name');
     const subtitle = document.getElementById('subtitle');
     const price = document.getElementById('price');
     const desc = document.getElementById('desc');
-    const kind = document.getElementById('kind');
     const serve = document.getElementById('serve');
     const composition = document.getElementById('composition');
+    const mainSwap = document.getElementById('main-swap');
+    const sideSwap = document.getElementById('side-swap');
 
     if (!name) return;
 
-    state.selectedId = item.id;
-    saveState(state);
+    name.textContent = variant.title;
+    subtitle.textContent = variant.subtitle;
+    price.textContent = money(variant.price);
+    desc.textContent = variant.description;
+    serve.textContent = variant.serve;
+    composition.textContent = variant.composition;
 
-    name.textContent = item.name;
-    subtitle.textContent = item.subtitle;
-    price.textContent = money(item.price);
-    desc.textContent = item.description;
-    kind.textContent = item.kind === 'ready' ? 'Формат: полностью готово' : 'Формат: быстрый доготов 5-10 минут';
-    serve.textContent = item.serve;
-    composition.textContent = item.composition;
+    renderSwapOptions(mainSwap, 'mainSwap', variant.mainOptions, state);
+    renderSwapOptions(sideSwap, 'sideSwap', variant.sideOptions, state);
+
+    state.selectedVariantId = variant.id;
+    saveState(state);
   }
 
   function initCheckout(state) {
-    const item = selectedItem(state);
-    setupChips(state, ['channel', 'slot']);
+    const variant = selectedVariant(state);
+    setupChipGroup(state, 'channel');
 
     const name = document.getElementById('checkout-name');
-    const kind = document.getElementById('checkout-kind');
+    const subtitle = document.getElementById('checkout-subtitle');
+    const swaps = document.getElementById('checkout-swaps');
     const price = document.getElementById('checkout-price');
     const create = document.getElementById('create-order');
 
     if (!name || !create) return;
 
-    name.textContent = item.name;
-    kind.textContent = item.kind === 'ready' ? 'Полностью готово к подаче' : 'Нужно 5-10 минут доготовки';
-    price.textContent = money(item.price);
+    name.textContent = variant.title;
+    subtitle.textContent = variant.subtitle;
+    swaps.textContent = `Замены: основа — ${state.mainSwap || variant.mainOptions[0]}, гарнир — ${state.sideSwap || variant.sideOptions[0]}.`;
+    price.textContent = money(variant.price);
 
     create.addEventListener('click', () => {
       const id = `X5-${Math.floor(1000 + Math.random() * 9000)}`;
       state.order = {
         id,
-        itemId: item.id,
+        scenario: state.scenario,
+        variantId: variant.id,
         channel: state.channel,
-        slot: state.slot,
+        mainSwap: state.mainSwap || variant.mainOptions[0],
+        sideSwap: state.sideSwap || variant.sideOptions[0],
         createdAt: Date.now()
       };
       saveState(state);
@@ -262,7 +363,7 @@
     });
   }
 
-  function buildSteps(order) {
+  function buildOrderSteps(order) {
     const elapsed = Math.floor((Date.now() - order.createdAt) / 1000);
     let current = 0;
     if (elapsed >= 20) current = 1;
@@ -272,8 +373,8 @@
       current,
       rows: [
         { title: 'Заказ принят', note: `Номер ${order.id}` },
-        { title: 'Ужин готовится', note: `Выдача в ${order.slot}` },
-        { title: 'Готов к получению', note: 'Можно забирать' }
+        { title: 'Готовим ваш ужин', note: 'Собираем решение под выбранный сценарий' },
+        { title: 'Можно получать и ужинать', note: 'Если все понравится, повторите сценарий завтра' }
       ]
     };
   }
@@ -284,27 +385,29 @@
     const timeline = document.getElementById('timeline');
     const refresh = document.getElementById('refresh');
 
-    if (!title || !timeline || !refresh) return;
+    if (!title || !subtitle || !timeline || !refresh) return;
 
     function render() {
       if (!state.order) {
         title.textContent = 'Пока нет активного заказа';
-        subtitle.textContent = 'Оформите ужин, и здесь появится статус.';
+        subtitle.textContent = 'Сначала выберите сценарий и оформите ужин.';
         timeline.innerHTML = '<p class="muted">Нет данных для отслеживания.</p>';
         return;
       }
 
-      const item = catalog.find((x) => x.id === state.order.itemId) || catalog[0];
-      const channelText = {
+      const variants = bundles[state.order.scenario] || bundles.pair;
+      const variant = variants.find((v) => v.id === state.order.variantId) || variants[0];
+
+      const channelMap = {
         pickup: 'самовывоз',
         store: 'получение в магазине',
         delivery: 'доставка'
       };
 
-      title.textContent = `${item.name}`;
-      subtitle.textContent = `Способ: ${channelText[state.order.channel]}. Время: ${state.order.slot}.`;
+      title.textContent = variant.title;
+      subtitle.textContent = `Способ: ${channelMap[state.order.channel]}. Замены: ${state.order.mainSwap}, ${state.order.sideSwap}.`;
 
-      const { current, rows } = buildSteps(state.order);
+      const { current, rows } = buildOrderSteps(state.order);
       timeline.innerHTML = '';
 
       rows.forEach((row, idx) => {
@@ -314,17 +417,17 @@
           <span class="dot"></span>
           <div>
             <p><strong>${row.title}</strong></p>
-            <p class="muted small">${row.note}</p>
+            <p class="small muted">${row.note}</p>
           </div>
         `;
         timeline.appendChild(step);
       });
 
       if (current >= 2) {
-        const done = document.createElement('p');
-        done.className = 'small';
-        done.textContent = 'Заказ завершен. Можно оформить новый ужин.';
-        timeline.appendChild(done);
+        const repeat = document.createElement('p');
+        repeat.className = 'small';
+        repeat.textContent = 'Удачный опыт можно закрепить: в следующий раз выбирайте этот же сценарий в 1 клик.';
+        timeline.appendChild(repeat);
       }
     }
 
@@ -335,7 +438,7 @@
   const state = loadState();
   const page = document.querySelector('[data-page]')?.dataset.page;
 
-  if (page === 'select') initSelect(state);
+  if (page === 'home') initHome(state);
   if (page === 'scenarios') initScenarios(state);
   if (page === 'product') initProduct(state);
   if (page === 'checkout') initCheckout(state);

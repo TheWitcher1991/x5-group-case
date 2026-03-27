@@ -8,31 +8,38 @@
   </head>
   <body>
     <main class="page">
-      <section class="app">
+      <section class="app" data-page="home">
         <div class="status"><span>18:40</span><span>4G • 90%</span></div>
 
         <div class="progress">
           <span class="on"></span><span></span><span></span><span></span><span></span>
         </div>
 
-        <p class="badge">Готовый продукт</p>
+        <p class="badge">Вход в mini app</p>
         <h1>Домашний ужин</h1>
-        <p class="muted">Подбираем ужин для вечера за 1 минуту. Без длинного каталога и лишних шагов.</p>
+        <p class="muted">К вечеру нет понятного решения для ужина, а сил на долгий выбор нет.</p>
 
         <div class="card">
-          <h3>Что вы получите</h3>
-          <div class="list">
-            <p>Понятный выбор по ситуации: для двоих, для семьи, всем разное.</p>
-            <p>Два формата: полностью готово или быстрый доготов 5-10 минут.</p>
-            <p>Один и тот же ужин можно взять в приложении, в магазине или доставкой.</p>
+          <h3>Выберите сценарий</h3>
+          <div class="chips" data-field="scenario">
+            <button class="chip active" data-value="pair">Ужин для двоих</button>
+            <button class="chip" data-value="family">Семейный ужин</button>
+            <button class="chip" data-value="light">Легкий домашний ужин</button>
+            <button class="chip" data-value="hearty">Плотный ужин</button>
+            <button class="chip" data-value="mixed">Всем разное</button>
           </div>
         </div>
 
+        <div class="card">
+          <p><strong>Ключевая мысль:</strong> клиент приходит не в каталог, а в готовый сценарий домашнего ужина.</p>
+        </div>
+
         <div class="buttons">
-          <a class="btn primary" href="select.html">Подобрать ужин</a>
+          <button class="btn primary" id="go-variants">Показать варианты</button>
           <a class="btn ghost" href="tracking.html">Мой заказ</a>
         </div>
       </section>
     </main>
+    <script src="app.js"></script>
   </body>
 </html>
